@@ -181,13 +181,25 @@ export function createTsgoClient(context: vscode.ExtensionContext, log: (error: 
     inlay: InlayHint[] | null,
     context: LspMiddlewareContext<"textDocument/inlayHint">,
   ): Promise<InlayHint[] | null> {
-    const { textDocument } = context.params;
+    const { textDocument, range } = context.params;
     if (inlay) {
+      // const document = vscode.workspace.textDocuments.find((doc) => doc.uri.toString() === textDocument.uri);
+      // const settings = readSettings(document);
+
       const inlaysToKeep: InlayHint[] = [];
       const inlayLength: number = inlay.length;
       for (let i: number = 0; i < inlayLength; i++) {
         const hint: InlayHint = inlay[i]!;
         if (hint.kind === 1) {
+          // if (document && supportedLanguages.includes(document.languageId)) {
+          //   const info = await request(
+          //     document,
+          //     new vscode.Position(hint.position.line, hint.position.character),
+          //     settings.options,
+          //   );
+          //   log("Received inlay info: " + JSON.stringify(info, null, 2));
+          // }
+
           inlaysToKeep.push(hint);
         }
       }
