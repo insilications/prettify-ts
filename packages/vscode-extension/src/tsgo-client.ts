@@ -3,6 +3,7 @@ import type {
   API,
   ExtensionAPI,
   Hover,
+  InlayHint,
   LspMiddlewareContext,
   MarkedString,
   MarkupContent,
@@ -173,6 +174,32 @@ export function createTsgoClient(context: vscode.ExtensionContext, log: (error: 
     return { ...hover, contents };
   }
 
+  async function transformInlay(
+    inlay: InlayHint[] | null,
+    context: LspMiddlewareContext<"textDocument/inlayHint">,
+  ): Promise<InlayHint[] | null> {
+    const { textDocument, position } = context.params;
+    // const markdown = hover ? hoverMarkdown(hover.contents) : undefined;
+    // nativeHovers.record(textDocument.uri, position, markdown);
+    // if (!hover || markdown === undefined) return hover;
+    // const document = vscode.workspace.textDocuments.find(
+    //   (candidate) => candidate.uri.toString() === vscode.Uri.parse(textDocument.uri).toString(),
+    // );
+    // if (!document || !supportedLanguages.includes(document.languageId)) return hover;
+    // const settings = readSettings(document);
+    // if (!settings.enabled || settings.hoverMode !== "merged") return hover;
+    // const info = await request(document, new vscode.Position(position.line, position.character), settings.options);
+    // if (!info || settings.options.skippedTypeNames.includes(info.name)) return hover;
+    // const preview = renderHoverPreview(info, settings);
+    // if (isRedundant(preview, splitNativeMarkdown(markdown).signature)) return hover;
+    // const contents: MarkupContent = {
+    //   kind: "markdown",
+    //   value: composeMarkdown(markdown, preview, settings.hoverPlacement),
+    // };
+    // return { ...hover, contents };
+    return [inlay];
+  }
+
   return {
     serves: (document) => isTsgoEnabled() && document.languageId !== "vue",
     request,
@@ -213,6 +240,7 @@ export function createTsgoClient(context: vscode.ExtensionContext, log: (error: 
             void previous?.then((stale) => stale?.api.close());
           }),
           api.registerLspMiddleware("textDocument/hover", transformHover),
+          api.registerLspMiddleware("textDocument/inlayHint", transformInlay),
           { dispose: () => void connection?.then((current) => current?.api.close()) },
         );
       } catch (error) {

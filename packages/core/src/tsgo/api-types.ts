@@ -4,6 +4,7 @@ export type { API, Snapshot } from "typescript-7/async";
 export type {
   ExtensionAPI,
   Hover,
+  InlayHint,
   LspMiddlewareContext,
   MarkedString,
   MarkupContent,
