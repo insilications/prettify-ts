@@ -182,27 +182,21 @@ export function createTsgoClient(context: vscode.ExtensionContext, log: (error: 
     context: LspMiddlewareContext<"textDocument/inlayHint">,
   ): Promise<InlayHint[] | null> {
     const { textDocument } = context.params;
-    nativeInlays.set(textDocument.uri, inlay ?? []);
-    // log(`Recorded native inlays for ${textDocument.uri}. inlay: ${JSON.stringify(inlay ?? [], null, 2)}`);
-    // const markdown = hover ? hoverMarkdown(hover.contents) : undefined;
-    // nativeHovers.record(textDocument.uri, position, markdown);
-    // if (!hover || markdown === undefined) return hover;
-    // const document = vscode.workspace.textDocuments.find(
-    //   (candidate) => candidate.uri.toString() === vscode.Uri.parse(textDocument.uri).toString(),
-    // );
-    // if (!document || !supportedLanguages.includes(document.languageId)) return hover;
-    // const settings = readSettings(document);
-    // if (!settings.enabled || settings.hoverMode !== "merged") return hover;
-    // const info = await request(document, new vscode.Position(position.line, position.character), settings.options);
-    // if (!info || settings.options.skippedTypeNames.includes(info.name)) return hover;
-    // const preview = renderHoverPreview(info, settings);
-    // if (isRedundant(preview, splitNativeMarkdown(markdown).signature)) return hover;
-    // const contents: MarkupContent = {
-    //   kind: "markdown",
-    //   value: composeMarkdown(markdown, preview, settings.hoverPlacement),
-    // };
-    // return { ...hover, contents };
-    return inlay ?? [];
+    if (inlay) {
+      const inlaysToKeep: InlayHint[] = [];
+      const inlayLength: number = inlay.length;
+      for (let i: number = 0; i < inlayLength; i++) {
+        const hint: InlayHint = inlay[i]!;
+        if (hint.kind === 1) {
+          inlaysToKeep.push(hint);
+        }
+      }
+      if (inlaysToKeep.length > 0) {
+        nativeInlays.set(textDocument.uri, inlaysToKeep);
+      }
+    }
+
+    return inlay;
   }
 
   return {

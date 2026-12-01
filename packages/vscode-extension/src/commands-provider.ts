@@ -6,10 +6,15 @@ import { sourceFor } from "./hover-provider";
 import type { TypeClient } from "./type-client";
 import type { TsgoClient } from "./tsgo-client";
 
+export const INSERT_INFERRED_TYPE_COMMAND = "prettify-ts.insertInferredType";
+
 export function registerCommands(context: vscode.ExtensionContext, client: TypeClient, tsgo?: TsgoClient): void {
   async function insertInferredType(uri: vscode.Uri, position: vscode.Position, label: string): Promise<void> {
     const editor: vscode.TextEditor | undefined = vscode.window.activeTextEditor;
-    if (!editor || editor.document.uri.toString() !== uri.toString()) return;
+    if (!editor || editor.document.uri.toString() !== uri.toString()) {
+      return;
+    }
+
     await editor.edit((editBuilder: vscode.TextEditorEdit): void => {
       editBuilder.insert(position, label);
     });
@@ -68,7 +73,7 @@ export function registerCommands(context: vscode.ExtensionContext, client: TypeC
 
   context.subscriptions.push(
     vscode.commands.registerCommand(
-      "prettify-ts.insertInferredType",
+      INSERT_INFERRED_TYPE_COMMAND,
       (uri: vscode.Uri, position: vscode.Position, label: string): Promise<void> =>
         insertInferredType(uri, position, label).catch((error: unknown): void => {
           client.log(error);
