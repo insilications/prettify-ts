@@ -15,7 +15,7 @@
   },
   "devDependencies": {
     "@prettify-ts/core": "workspace:*",
-    "@types/node": "^24.19.2",
+    "@types/node": "^26.6.11",
     "@types/vscode": "1.100.0",
     "@vscode/vsce": "^4.0.0",
     "esbuild": "^0.28.2",
