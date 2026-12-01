@@ -7,6 +7,14 @@ import type { TypeClient } from "./type-client";
 import type { TsgoClient } from "./tsgo-client";
 
 export function registerCommands(context: vscode.ExtensionContext, client: TypeClient, tsgo?: TsgoClient): void {
+  async function insertInferredType(uri: vscode.Uri, position: vscode.Position, label: string): Promise<void> {
+    const editor: vscode.TextEditor | undefined = vscode.window.activeTextEditor;
+    if (!editor || editor.document.uri.toString() !== uri.toString()) return;
+    await editor.edit((editBuilder: vscode.TextEditorEdit): void => {
+      editBuilder.insert(position, label);
+    });
+  }
+
   async function copyType(full: boolean): Promise<void> {
     const editor = vscode.window.activeTextEditor;
     if (!editor || !supportedLanguages.includes(editor.document.languageId)) {
@@ -57,4 +65,17 @@ export function registerCommands(context: vscode.ExtensionContext, client: TypeC
     );
   }
   context.subscriptions.push(vscode.commands.registerCommand("prettify-ts.toggle", toggleEnabled));
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand(
+      "prettify-ts.insertInferredType",
+      (uri: vscode.Uri, position: vscode.Position, label: string): Promise<void> =>
+        insertInferredType(uri, position, label).catch((error: unknown): void => {
+          client.log(error);
+          void vscode.window.showErrorMessage(
+            "Failed to insert inferred type. See the Prettify TS output for details.",
+          );
+        }),
+    ),
+  );
 }

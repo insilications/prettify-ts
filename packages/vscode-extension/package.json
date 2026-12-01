@@ -67,6 +67,22 @@
         "command": "prettify-ts.fullCopyPrettifiedType",
         "title": "Copy Fully Prettified Type",
         "category": "Prettify TS"
+      },
+      {
+        "command": "prettify-ts.insertInferredType",
+        "title": "Insert Inferred Type",
+        "category": "Prettify TS"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "editor.action.codeAction",
+        "key": "shift+alt+e",
+        "when": "editorTextFocus",
+        "args": {
+          "kind": "quickfix.prettify-ts.insertInferredTypeAction",
+          "apply": "ifSingle"
+        }
       }
     ],
     "menus": {

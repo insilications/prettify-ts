@@ -74,6 +74,7 @@ export type TsgoClient = TypeSource & {
   /** TypeScript 7 serves this document, so requests go through its API instead of TS Server. */
   serves(document: vscode.TextDocument): boolean;
   start(): Promise<void>;
+  nativeInlays: Map<DocumentUri, InlayHint[]>;
 };
 
 /**
@@ -251,6 +252,7 @@ export function createTsgoClient(context: vscode.ExtensionContext, log: (error: 
         log(error);
       }
     },
+    nativeInlays,
   };
 }
 

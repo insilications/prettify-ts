@@ -62,13 +62,14 @@ export function createTypeClient(context: vscode.ExtensionContext) {
       const version = document.version;
       const request: PrettifyRequest = { meta: "prettify-type-info-request", options };
       try {
-        const response = await vscode.commands.executeCommand<{ body?: { __prettifyResponse?: TypeInfo } }>(
-          "typescript.tsserverRequest",
-          "completionInfo",
-          { ...location(document, position), triggerCharacter: request },
-          { executionTarget: 0 }, // Semantic server: the syntax server can omit project type semantics.
-          token,
-        );
+        const response: { body?: { __prettifyResponse?: TypeInfo | undefined } | undefined } =
+          await vscode.commands.executeCommand<{ body?: { __prettifyResponse?: TypeInfo } }>(
+            "typescript.tsserverRequest",
+            "completionInfo",
+            { ...location(document, position), triggerCharacter: request },
+            { executionTarget: 0 }, // Semantic server: the syntax server can omit project type semantics.
+            token,
+          );
         if (token?.isCancellationRequested || document.version !== version) return;
         const info = response?.body?.__prettifyResponse;
         if (info && typeof info.declaration === "string" && typeof info.name === "string" && info.typeTree) return info;
