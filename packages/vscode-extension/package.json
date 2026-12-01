@@ -72,26 +72,12 @@
         "command": "prettify-ts.insertInferredType",
         "title": "Insert Inferred Type",
         "category": "Prettify TS"
-      },
-      {
-        "command": "prettify-ts.insertInferredType2",
-        "title": "Insert Inferred Type 2",
-        "category": "Prettify TS"
       }
     ],
     "keybindings": [
       {
-        "command": "editor.action.codeAction",
+        "command": "prettify-ts.insertInferredType",
         "key": "shift+alt+e",
-        "when": "editorTextFocus",
-        "args": {
-          "kind": "quickfix.prettify-ts.insertInferredTypeAction",
-          "apply": "ifSingle"
-        }
-      },
-      {
-        "command": "prettify-ts.insertInferredType2",
-        "key": "shift+alt+w",
         "when": "editorTextFocus"
       }
     ],

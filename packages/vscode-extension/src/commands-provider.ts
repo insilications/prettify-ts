@@ -9,7 +9,7 @@ import type { InlayHint } from "@prettify-ts/core/src/tsgo/api-types";
 import type { TypeInfo } from "@prettify-ts/core/src/types";
 
 export const INSERT_INFERRED_TYPE_COMMAND = "prettify-ts.insertInferredType";
-export const INSERT_INFERRED_TYPE_COMMAND2 = "prettify-ts.insertInferredType2";
+// export const INSERT_INFERRED_TYPE_COMMAND2 = "prettify-ts.insertInferredType2";
 const MAX_DISTANCE_PROXIMITY_CHARS = 3;
 
 // function findNearestHint(
@@ -82,18 +82,18 @@ export function getInlayHintLabel({ label }: vscode.InlayHint): string {
 }
 
 export function registerCommands(context: vscode.ExtensionContext, client: TypeClient, tsgo: TsgoClient): void {
-  async function insertInferredType(uri: vscode.Uri, position: vscode.Position, label: string): Promise<void> {
-    const editor: vscode.TextEditor | undefined = vscode.window.activeTextEditor;
-    if (!editor || editor.document.uri.toString() !== uri.toString()) {
-      return;
-    }
+  // async function insertInferredType(uri: vscode.Uri, position: vscode.Position, label: string): Promise<void> {
+  //   const editor: vscode.TextEditor | undefined = vscode.window.activeTextEditor;
+  //   if (!editor || editor.document.uri.toString() !== uri.toString()) {
+  //     return;
+  //   }
 
-    await editor.edit((editBuilder: vscode.TextEditorEdit): void => {
-      editBuilder.insert(position, label);
-    });
-  }
+  //   await editor.edit((editBuilder: vscode.TextEditorEdit): void => {
+  //     editBuilder.insert(position, label);
+  //   });
+  // }
 
-  async function insertInferredType2(editor: vscode.TextEditor, edit: vscode.TextEditorEdit): Promise<void> {
+  async function insertInferredType(editor: vscode.TextEditor): Promise<void> {
     const { document, selection } = editor;
     const activeSelectionPosition: vscode.Position = selection.active;
     const cursorPositionToLineEnd: vscode.Range = new vscode.Range(
@@ -102,78 +102,81 @@ export function registerCommands(context: vscode.ExtensionContext, client: TypeC
     );
     // const settings = readSettings(document, true);
 
-    await vscode.window.withProgress(
-      {
-        location: vscode.ProgressLocation.Notification,
-        title: "Inserting inferred type",
-        cancellable: true,
-      },
-      async (_, token) => {
-        const inlayHintsFromProvider: vscode.InlayHint[] = await vscode.commands.executeCommand<vscode.InlayHint[]>(
-          "vscode.executeInlayHintProvider",
-          document.uri,
-          cursorPositionToLineEnd,
-        );
-        const inlaysToCheck: vscode.InlayHint[] = [];
-        const inlayHintsFromProviderLength: number = inlayHintsFromProvider.length;
-        for (let i: number = 0; i < inlayHintsFromProviderLength; i++) {
-          const hint: vscode.InlayHint = inlayHintsFromProvider[i]!;
-          if (hint.kind === 1) {
-            inlaysToCheck.push(hint);
-          }
-        }
-        if (!inlaysToCheck?.length) {
-          client.log("No inlay hints found for the current line.");
-          return;
-        }
-
-        // client.log(`Active Selection: ${JSON.stringify(activeSelectionPosition, null, 2)}`);
-        // client.log(`Cursor Position to Line End: ${JSON.stringify(cursorPositionToLineEnd, null, 2)}`);
-        // client.log(`Inlay hint targets: ${JSON.stringify(hints, null, 2)}`);
-
-        const nearestHintCandidate: vscode.InlayHint = inlaysToCheck[0]!;
-
-        if (
-          !(
-            nearestHintCandidate.position.character - cursorPositionToLineEnd.start.character <=
-            MAX_DISTANCE_PROXIMITY_CHARS
-          )
-        ) {
-          client.log("No nearest inlay hint found for the current line.");
-          return;
-        }
-
-        // client.log(`Nearest Inlay hint target: ${JSON.stringify(nearestHintCandidate, null, 2)}`);
-        // const info: TypeInfo | undefined = await tsgo.request(
-        //   document,
-        //   nearHintCandidate.position,
-        //   settings.options,
-        //   token,
-        // );
-        if (token.isCancellationRequested) {
-          return;
-        }
-        // if (!info) {
-        //   void vscode.window.showErrorMessage(
-        //     "No type information found. See the Prettify TS output for request errors.",
-        //   );
-        //   return;
-        // }
-        // Copies are never cut by Max Characters; that setting only limits hover previews.
-        // const text: string = renderTypeInfo(info, settings.indentation);
-        // const limits: string[] = reportedLimits(info);
-        // client.log(text + (limits.length ? "\n/* Expansion limited: " + limits.join(", ") + " */" : ""));
-        // await vscode.env.clipboard.writeText(
-        //   text + (limits.length ? "\n/* Expansion limited: " + limits.join(", ") + " */" : ""),
-        // );
-        // void vscode.window.showInformationMessage(
-        //   limits.length ? "Type copied with expansion limits." : "Type copied to clipboard",
-        // );
-
-        const nearestHintCandidateLabel: string = getInlayHintLabel(nearestHintCandidate);
-        edit.insert(nearestHintCandidate.position, nearestHintCandidateLabel);
-      },
+    // await vscode.window.withProgress(
+    //   {
+    //     location: vscode.ProgressLocation.Notification,
+    //     title: "Inserting inferred type",
+    //     cancellable: true,
+    //   },
+    //   async (_, token) => {
+    const inlayHintsFromProvider: vscode.InlayHint[] = await vscode.commands.executeCommand<vscode.InlayHint[]>(
+      "vscode.executeInlayHintProvider",
+      document.uri,
+      cursorPositionToLineEnd,
     );
+    const inlaysToCheck: vscode.InlayHint[] = [];
+    const inlayHintsFromProviderLength: number = inlayHintsFromProvider.length;
+    for (let i: number = 0; i < inlayHintsFromProviderLength; i++) {
+      const hint: vscode.InlayHint = inlayHintsFromProvider[i]!;
+      if (hint.kind === 1) {
+        inlaysToCheck.push(hint);
+      }
+    }
+    if (!inlaysToCheck?.length) {
+      client.log("No inlay hints found for the current line.");
+      return;
+    }
+
+    // client.log(`Active Selection: ${JSON.stringify(activeSelectionPosition, null, 2)}`);
+    // client.log(`Cursor Position to Line End: ${JSON.stringify(cursorPositionToLineEnd, null, 2)}`);
+    // client.log(`Inlay hint targets: ${JSON.stringify(hints, null, 2)}`);
+
+    const nearestHintCandidate: vscode.InlayHint = inlaysToCheck[0]!;
+
+    if (
+      !(
+        nearestHintCandidate.position.character - cursorPositionToLineEnd.start.character <=
+        MAX_DISTANCE_PROXIMITY_CHARS
+      )
+    ) {
+      client.log("No nearest inlay hint found for the current line.");
+      return;
+    }
+
+    // client.log(`Nearest Inlay hint target: ${JSON.stringify(nearestHintCandidate, null, 2)}`);
+    // const info: TypeInfo | undefined = await tsgo.request(
+    //   document,
+    //   nearHintCandidate.position,
+    //   settings.options,
+    //   token,
+    // );
+    // if (token.isCancellationRequested) {
+    //   return;
+    // }
+    // if (!info) {
+    //   void vscode.window.showErrorMessage(
+    //     "No type information found. See the Prettify TS output for request errors.",
+    //   );
+    //   return;
+    // }
+    // Copies are never cut by Max Characters; that setting only limits hover previews.
+    // const text: string = renderTypeInfo(info, settings.indentation);
+    // const limits: string[] = reportedLimits(info);
+    // client.log(text + (limits.length ? "\n/* Expansion limited: " + limits.join(", ") + " */" : ""));
+    // await vscode.env.clipboard.writeText(
+    //   text + (limits.length ? "\n/* Expansion limited: " + limits.join(", ") + " */" : ""),
+    // );
+    // void vscode.window.showInformationMessage(
+    //   limits.length ? "Type copied with expansion limits." : "Type copied to clipboard",
+    // );
+
+    const nearestHintCandidateLabel: string = getInlayHintLabel(nearestHintCandidate);
+    // edit.insert(nearestHintCandidate.position, nearestHintCandidateLabel);
+    await editor.edit((editBuilder: vscode.TextEditorEdit): void => {
+      editBuilder.insert(nearestHintCandidate.position, nearestHintCandidateLabel);
+    });
+    // },
+    // );
   }
 
   async function copyType(full: boolean): Promise<void> {
@@ -227,28 +230,31 @@ export function registerCommands(context: vscode.ExtensionContext, client: TypeC
   }
   context.subscriptions.push(vscode.commands.registerCommand("prettify-ts.toggle", toggleEnabled));
 
+  // context.subscriptions.push(
+  //   vscode.commands.registerCommand(
+  //     INSERT_INFERRED_TYPE_COMMAND,
+  //     (uri: vscode.Uri, position: vscode.Position, label: string): Promise<void> =>
+  //       insertInferredType(uri, position, label).catch((error: unknown): void => {
+  //         client.log(error);
+  //         void vscode.window.showErrorMessage(
+  //           "Failed to insert inferred type. See the Prettify TS output for details.",
+  //         );
+  //       }),
+  //   ),
+  // );
   context.subscriptions.push(
-    vscode.commands.registerCommand(
-      INSERT_INFERRED_TYPE_COMMAND,
-      (uri: vscode.Uri, position: vscode.Position, label: string): Promise<void> =>
-        insertInferredType(uri, position, label).catch((error: unknown): void => {
-          client.log(error);
-          void vscode.window.showErrorMessage(
-            "Failed to insert inferred type. See the Prettify TS output for details.",
-          );
-        }),
-    ),
-  );
-  context.subscriptions.push(
-    vscode.commands.registerTextEditorCommand(
-      INSERT_INFERRED_TYPE_COMMAND2,
-      (editor: vscode.TextEditor, edit: vscode.TextEditorEdit): Promise<void> =>
-        insertInferredType2(editor, edit).catch((error: unknown): void => {
-          client.log(error);
-          void vscode.window.showErrorMessage(
-            "Failed to insert inferred type. See the Prettify TS output for details.",
-          );
-        }),
-    ),
+    vscode.commands.registerCommand(INSERT_INFERRED_TYPE_COMMAND, async (): Promise<void> => {
+      const editor: vscode.TextEditor | undefined = vscode.window.activeTextEditor;
+      if (!editor) {
+        return;
+      }
+
+      try {
+        await insertInferredType(editor);
+      } catch (error: unknown) {
+        client.log(error);
+        void vscode.window.showErrorMessage("Failed to insert inferred type. See the Prettify TS output for details.");
+      }
+    }),
   );
 }

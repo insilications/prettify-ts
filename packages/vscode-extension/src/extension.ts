@@ -4,14 +4,14 @@ import { registerCommands } from "./commands-provider";
 import { registerPluginConfiguration } from "./plugin-configuration";
 import { createTypeClient } from "./type-client";
 import { createTsgoClient, isTsgoEnabled } from "./tsgo-client";
-import { registerActionProvider } from "./action-provider";
+// import { registerActionProvider } from "./action-provider";
 
 export function activate(context: vscode.ExtensionContext): void {
   const client = createTypeClient(context);
   const tsgo = createTsgoClient(context, client.log);
   registerPluginConfiguration(context, client.log);
   registerHoverProvider(context, client, tsgo);
-  registerActionProvider(context, client, tsgo);
+  // registerActionProvider(context, client, tsgo);
   registerCommands(context, client, tsgo);
   // Connect only when VS Code runs TypeScript 7, so its extension is not activated otherwise.
   if (isTsgoEnabled()) void tsgo.start();

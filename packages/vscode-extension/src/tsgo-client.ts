@@ -177,39 +177,39 @@ export function createTsgoClient(context: vscode.ExtensionContext, log: (error: 
     return { ...hover, contents };
   }
 
-  async function transformInlay(
-    inlay: InlayHint[] | null,
-    context: LspMiddlewareContext<"textDocument/inlayHint">,
-  ): Promise<InlayHint[] | null> {
-    const { textDocument, range } = context.params;
-    if (inlay) {
-      // const document = vscode.workspace.textDocuments.find((doc) => doc.uri.toString() === textDocument.uri);
-      // const settings = readSettings(document);
+  // async function transformInlay(
+  //   inlay: InlayHint[] | null,
+  //   context: LspMiddlewareContext<"textDocument/inlayHint">,
+  // ): Promise<InlayHint[] | null> {
+  //   const { textDocument, range } = context.params;
+  //   if (inlay) {
+  //     // const document = vscode.workspace.textDocuments.find((doc) => doc.uri.toString() === textDocument.uri);
+  //     // const settings = readSettings(document);
 
-      const inlaysToKeep: InlayHint[] = [];
-      const inlayLength: number = inlay.length;
-      for (let i: number = 0; i < inlayLength; i++) {
-        const hint: InlayHint = inlay[i]!;
-        if (hint.kind === 1) {
-          // if (document && supportedLanguages.includes(document.languageId)) {
-          //   const info = await request(
-          //     document,
-          //     new vscode.Position(hint.position.line, hint.position.character),
-          //     settings.options,
-          //   );
-          //   log("Received inlay info: " + JSON.stringify(info, null, 2));
-          // }
+  //     const inlaysToKeep: InlayHint[] = [];
+  //     const inlayLength: number = inlay.length;
+  //     for (let i: number = 0; i < inlayLength; i++) {
+  //       const hint: InlayHint = inlay[i]!;
+  //       if (hint.kind === 1) {
+  //         // if (document && supportedLanguages.includes(document.languageId)) {
+  //         //   const info = await request(
+  //         //     document,
+  //         //     new vscode.Position(hint.position.line, hint.position.character),
+  //         //     settings.options,
+  //         //   );
+  //         //   log("Received inlay info: " + JSON.stringify(info, null, 2));
+  //         // }
 
-          inlaysToKeep.push(hint);
-        }
-      }
-      if (inlaysToKeep.length > 0) {
-        nativeInlays.set(textDocument.uri, inlaysToKeep);
-      }
-    }
+  //         inlaysToKeep.push(hint);
+  //       }
+  //     }
+  //     if (inlaysToKeep.length > 0) {
+  //       nativeInlays.set(textDocument.uri, inlaysToKeep);
+  //     }
+  //   }
 
-    return inlay;
-  }
+  //   return inlay;
+  // }
 
   return {
     serves: (document) => isTsgoEnabled() && document.languageId !== "vue",
@@ -251,7 +251,7 @@ export function createTsgoClient(context: vscode.ExtensionContext, log: (error: 
             void previous?.then((stale) => stale?.api.close());
           }),
           api.registerLspMiddleware("textDocument/hover", transformHover),
-          api.registerLspMiddleware("textDocument/inlayHint", transformInlay),
+          // api.registerLspMiddleware("textDocument/inlayHint", 4),
           { dispose: () => void connection?.then((current) => current?.api.close()) },
         );
       } catch (error) {
