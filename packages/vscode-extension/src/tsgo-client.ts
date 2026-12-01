@@ -9,6 +9,7 @@ import type {
   MarkupContent,
   Snapshot,
   TypeScriptSDK,
+  DocumentUri,
 } from "@prettify-ts/core/src/tsgo/api-types";
 import type { PrettifyOptions } from "@prettify-ts/core/src/options";
 import type { TypeInfo } from "@prettify-ts/core/src/types";
@@ -84,6 +85,7 @@ export function createTsgoClient(context: vscode.ExtensionContext, log: (error: 
   let supported: boolean | undefined;
   let warned = false;
   const nativeHovers = createNativeHoverLog();
+  const nativeInlays = new Map<DocumentUri, InlayHint[]>();
 
   async function connect(sdk: TypeScriptSDK): Promise<Connection | undefined> {
     try {
@@ -178,7 +180,9 @@ export function createTsgoClient(context: vscode.ExtensionContext, log: (error: 
     inlay: InlayHint[] | null,
     context: LspMiddlewareContext<"textDocument/inlayHint">,
   ): Promise<InlayHint[] | null> {
-    const { textDocument, position } = context.params;
+    const { textDocument } = context.params;
+    nativeInlays.set(textDocument.uri, inlay ?? []);
+    // log(`Recorded native inlays for ${textDocument.uri}. inlay: ${JSON.stringify(inlay ?? [], null, 2)}`);
     // const markdown = hover ? hoverMarkdown(hover.contents) : undefined;
     // nativeHovers.record(textDocument.uri, position, markdown);
     // if (!hover || markdown === undefined) return hover;
@@ -197,7 +201,7 @@ export function createTsgoClient(context: vscode.ExtensionContext, log: (error: 
     //   value: composeMarkdown(markdown, preview, settings.hoverPlacement),
     // };
     // return { ...hover, contents };
-    return [inlay];
+    return inlay ?? [];
   }
 
   return {

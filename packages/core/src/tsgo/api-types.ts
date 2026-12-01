@@ -9,4 +9,5 @@ export type {
   MarkedString,
   MarkupContent,
   TypeScriptSDK,
+  DocumentUri,
 } from "typescript-7/vscode";
