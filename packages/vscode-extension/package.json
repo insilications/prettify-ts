@@ -77,11 +77,6 @@
         "command": "prettify-ts.runActions",
         "title": "Run Actions",
         "category": "Prettify TS"
-      },
-      {
-        "command": "prettify-ts.runFix",
-        "title": "Run Fix",
-        "category": "Prettify TS"
       }
     ],
     "keybindings": [
@@ -266,6 +261,36 @@
           "maximum": 99000,
           "description": "The maximum number of string characters to show in a type preview before cutting off. (High performance impact)",
           "scope": "language-overridable"
+        },
+        "prettify-ts.saveFixes.rules": {
+          "type": "array",
+          "scope": "language-overridable",
+          "default": [],
+          "description": "Ordered list of rule IDs to auto-fix when source.prettify-ts.saveFixes runs on save. Earlier rules win if two edits overlap.",
+          "items": {
+            "oneOf": [
+              {
+                "type": "string",
+                "description": "Rule ID in plugin/rule or plugin(rule) format (e.g. perfectionist/sort-classes)."
+              },
+              {
+                "type": "object",
+                "required": [
+                  "rule"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "rule": {
+                    "type": "string"
+                  },
+                  "titlePattern": {
+                    "type": "string",
+                    "description": "Optional regex fallback for native rules with custom fix titles."
+                  }
+                }
+              }
+            ]
+          }
         }
       }
     }
