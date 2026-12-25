@@ -9,6 +9,7 @@ import type { InlayHint } from "@prettify-ts/core/src/tsgo/api-types";
 import type { TypeInfo } from "@prettify-ts/core/src/types";
 
 export const INSERT_INFERRED_TYPE_COMMAND = "prettify-ts.insertInferredType";
+export const RUN_ACTIONS_TYPE_COMMAND = "prettify-ts.runActions";
 // export const INSERT_INFERRED_TYPE_COMMAND2 = "prettify-ts.insertInferredType2";
 const MAX_DISTANCE_PROXIMITY_CHARS = 3;
 
@@ -254,6 +255,77 @@ export function registerCommands(context: vscode.ExtensionContext, client: TypeC
       } catch (error: unknown) {
         client.log(error);
         void vscode.window.showErrorMessage("Failed to insert inferred type. See the Prettify TS output for details.");
+      }
+    }),
+  );
+  context.subscriptions.push(
+    vscode.commands.registerCommand(RUN_ACTIONS_TYPE_COMMAND, async (): Promise<void> => {
+      const editor: vscode.TextEditor | undefined = vscode.window.activeTextEditor;
+      if (!editor) {
+        return;
+      }
+
+      const uri: vscode.Uri = editor.document.uri;
+      const selection: vscode.Selection = editor.selection;
+
+      // 1. Inspect diagnostics intersecting the current selection/cursor
+      const diagnostics: vscode.Diagnostic[] = vscode.languages
+        .getDiagnostics(uri)
+        .filter((d: vscode.Diagnostic): boolean => d.range.intersection(selection) !== undefined);
+
+      client.log(`=== Diagnostics at cursor (${diagnostics.length}) ===`);
+      for (const d of diagnostics) {
+        client.log(
+          JSON.stringify(
+            {
+              source: d.source,
+              code: typeof d.code === "object" ? d.code.value : d.code,
+              message: d.message,
+              range: `${d.range.start.line + 1}:${d.range.start.character + 1}`,
+            },
+            null,
+            2,
+          ),
+        );
+      }
+      // 2. Inspect all code actions returned at the current selection
+      const actions: (vscode.CodeAction | vscode.Command)[] = await vscode.commands.executeCommand<
+        (vscode.Command | vscode.CodeAction)[]
+      >(
+        "vscode.executeCodeActionProvider",
+        uri,
+        selection,
+        undefined, // Omit kind to see QuickFix, Source, Refactor, etc.
+        20,
+      );
+
+      client.log(`\n=== Code Actions (${actions?.length ?? 0}) ===`);
+      for (const item of actions ?? []) {
+        if ("kind" in item || "edit" in item || "diagnostics" in item) {
+          const action = item as vscode.CodeAction;
+          client.log(
+            JSON.stringify(
+              {
+                title: action.title,
+                kind: action.kind?.value,
+                isPreferred: action.isPreferred ?? false,
+                hasEdit: Boolean(action.edit),
+                editCount: action.edit?.get(uri).length ?? 0,
+                command: action.command?.command,
+                diagnostics: action.diagnostics?.map(
+                  (d: vscode.Diagnostic): { source: string | undefined; code: string | number | undefined } => ({
+                    source: d.source,
+                    code: typeof d.code === "object" ? d.code.value : d.code,
+                  }),
+                ),
+              },
+              null,
+              2,
+            ),
+          );
+        } else {
+          client.log(JSON.stringify({ legacyCommand: item.command, title: item.title }, null, 2));
+        }
       }
     }),
   );

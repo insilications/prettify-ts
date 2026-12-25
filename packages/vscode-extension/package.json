@@ -72,6 +72,11 @@
         "command": "prettify-ts.insertInferredType",
         "title": "Insert Inferred Type",
         "category": "Prettify TS"
+      },
+      {
+        "command": "prettify-ts.runActions",
+        "title": "Run Actions",
+        "category": "Prettify TS"
       }
     ],
     "keybindings": [
